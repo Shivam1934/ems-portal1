@@ -1,15 +1,17 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, Suspense, lazy } from "react";
 import { useAuth } from "./context/AuthContext";
 import { useApi } from "./hooks/useApi";
 import Sidebar from "./components/sidebar";
-import LoginPage       from "./pages/LoginPage";
-import DashboardPage   from "./pages/DashboardPage";
-import EmployeesPage   from "./pages/EmployeesPage";
-import DepartmentsPage from "./pages/DepartmentsPage";
-import AttendancePage  from "./pages/AttendancePage";
-import ReportsPage     from "./pages/ReportsPage";
-import SettingsPage    from "./pages/SettingsPage";
+import LoginPage from "./pages/LoginPage";
 import { Menu } from "lucide-react";
+
+// Code-split pages — each (incl. heavy chart libs) loads on demand
+const DashboardPage   = lazy(() => import("./pages/DashboardPage"));
+const EmployeesPage   = lazy(() => import("./pages/EmployeesPage"));
+const DepartmentsPage = lazy(() => import("./pages/DepartmentsPage"));
+const AttendancePage  = lazy(() => import("./pages/AttendancePage"));
+const ReportsPage     = lazy(() => import("./pages/ReportsPage"));
+const SettingsPage    = lazy(() => import("./pages/SettingsPage"));
 
 const PAGES = {
   Dashboard:   DashboardPage,
@@ -121,10 +123,18 @@ export default function App() {
           </header>
 
           {/* ── Page ── */}
-          <PageComponent
-            onNavigate={navigate}
-            searchQuery={page === "Employees" ? searchQuery : ""}
-          />
+          <Suspense
+            fallback={
+              <div className="db-page" style={{ padding: 24 }}>
+                <p className="status-message">Loading…</p>
+              </div>
+            }
+          >
+            <PageComponent
+              onNavigate={navigate}
+              searchQuery={page === "Employees" ? searchQuery : ""}
+            />
+          </Suspense>
         </div>
       </div>
     </div>

@@ -24,4 +24,7 @@ const attendanceSchema = new mongoose.Schema(
 // One record per employee per date
 attendanceSchema.index({ employee: 1, date: 1 }, { unique: true });
 
+// Dashboard / reports query by date range
+attendanceSchema.index({ date: 1, status: 1 });
+
 export default mongoose.model("Attendance", attendanceSchema);

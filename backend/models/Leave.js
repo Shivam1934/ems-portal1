@@ -26,4 +26,9 @@ const leaveSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Query patterns: pending lists, dashboard "on leave today", per-employee lookups
+leaveSchema.index({ status: 1, createdAt: 1 });
+leaveSchema.index({ status: 1, fromDate: 1, toDate: 1 });
+leaveSchema.index({ employee: 1, status: 1 });
+
 export default mongoose.model("Leave", leaveSchema);

@@ -24,6 +24,13 @@ export default function EmployeesPage({ searchQuery = "" }) {
   const [isFormOpen, setIsFormOpen]     = useState(false);
   const [formError, setFormError]       = useState("");
 
+  // Debounced value used for fetching — avoids a DB query per keystroke
+  const [debouncedSearch, setDebouncedSearch] = useState(search);
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search), 350);
+    return () => clearTimeout(t);
+  }, [search]);
+
   // Archive confirmation
   const [archiving, setArchiving]       = useState(null); // employee object
   const [exitReason, setExitReason]     = useState("");
@@ -34,13 +41,13 @@ export default function EmployeesPage({ searchQuery = "" }) {
       const qs = new URLSearchParams();
       if (statusFilter !== "All") qs.set("status", statusFilter);
       if (deptFilter !== "All")   qs.set("department", deptFilter);
-      if (search)                 qs.set("search", search);
+      if (debouncedSearch) qs.set("search", debouncedSearch);
       qs.set("limit", "100");
       const json = await request(`/api/employees?${qs}`);
       setEmployees(json.data || []);
     } catch (e) { setError(e.message); }
     finally { setLoading(false); }
-  }, [search, deptFilter, statusFilter, request]);
+  }, [debouncedSearch, deptFilter, statusFilter, request]);
 
   useEffect(() => { load(); }, [load]);
 

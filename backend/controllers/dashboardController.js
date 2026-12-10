@@ -233,6 +233,13 @@ async function getUpcomingHolidays(days, todayStr) {
 async function buildSevenDayData(todayStr, settings) {
   const days = [];
   const cur  = new Date(todayStr + "T00:00:00Z");
+  const from = new Date(cur);
+  from.setUTCDate(from.getUTCDate() - 6);
+  const fromStr = from.toISOString().slice(0, 10);
+
+  // Single query for the whole 7-day window
+  const records = await Attendance.find({ date: { $gte: fromStr, $lte: todayStr } });
+
   for (let i = 6; i >= 0; i--) {
     const d = new Date(cur);
     d.setUTCDate(d.getUTCDate() - i);
@@ -240,9 +247,9 @@ async function buildSevenDayData(todayStr, settings) {
     const dow = d.getUTCDay();
     if (settings.weeklyOffs.includes(dow)) continue;
 
-    const records = await Attendance.find({ date: dateStr });
-    const present = records.filter((r) => ["Present","Late"].includes(r.status)).length;
-    const absent  = records.filter((r) => r.status === "Absent").length;
+    const dayRecords = records.filter((r) => r.date === dateStr);
+    const present = dayRecords.filter((r) => ["Present","Late"].includes(r.status)).length;
+    const absent  = dayRecords.filter((r) => r.status === "Absent").length;
     const label   = d.toLocaleDateString("en-IN", { weekday:"short", timeZone:"UTC" });
     days.push({ dateStr, label, present, absent });
   }
