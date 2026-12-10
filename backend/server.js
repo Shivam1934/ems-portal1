@@ -13,10 +13,9 @@ import reportsRoutes    from "./routes/reportsRoutes.js";
 import settingsRoutes   from "./routes/settingsRoutes.js";
 import dashboardRoutes  from "./routes/dashboardRoutes.js";
 
-await connectDB();
-
 const app = express();
 
+// Middleware
 app.use(cors({
   origin: process.env.CLIENT_URL || "*",
   credentials: true,
@@ -30,6 +29,7 @@ app.use("/api", (req, res, next) => {
   next();
 });
 
+// Routes
 app.use("/api/auth",        authRoutes);
 app.use("/api/employees",   employeeRoutes);
 app.use("/api/departments", departmentRoutes);
@@ -39,10 +39,18 @@ app.use("/api/reports",     reportsRoutes);
 app.use("/api/settings",    settingsRoutes);
 app.use("/api/dashboard",   dashboardRoutes);
 
+// Health check
 app.get("/", (req, res) => {
-  const states = { 0:"disconnected",1:"connected",2:"connecting",3:"disconnecting" };
+  const states = { 0:"disconnected", 1:"connected", 2:"connecting", 3:"disconnecting" };
   res.json({ message: "EMS API", db: states[mongoose.connection.readyState] });
 });
 
+// Start
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`🚀  Server running at http://localhost:${PORT}`));
+
+async function start() {
+  await connectDB();
+  app.listen(PORT, () => console.log(`🚀  Server running at http://localhost:${PORT}`));
+}
+
+start();
